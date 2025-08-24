@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COA Number Converter</title>
+  <style>
+    body {font-family: Arial, sans-serif; background: #f5f5f5; text-align: center; padding: 50px;}
+    .box {background: #fff; padding: 20px; border-radius: 10px; width: 350px; margin: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1);}
+    input, select, button {margin: 10px 0; padding: 8px; width: 90%; border-radius: 6px; border: 1px solid #ccc;}
+    button {background: #4f46e5; color: white; border: none; cursor: pointer;}
+    button:hover {background: #3730a3;}
+    .result {margin-top: 15px; font-weight: bold;}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>COA Number Converter</h2>
+    <input type="text" id="inputValue" placeholder="Enter number (e.g. 101.11)">
+    
+    <label>From Base:</label>
+    <select id="fromBase">
+      <option value="2">Binary (2)</option>
+      <option value="8">Octal (8)</option>
+      <option value="10">Decimal (10)</option>
+      <option value="16">Hexadecimal (16)</option>
+    </select>
+    
+    <label>To Base:</label>
+    <select id="toBase">
+      <option value="2">Binary (2)</option>
+      <option value="8">Octal (8)</option>
+      <option value="10">Decimal (10)</option>
+      <option value="16">Hexadecimal (16)</option>
+    </select>
+    
+    <button onclick="convertNumber()">Convert</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function convertNumber() {
+      let value = document.getElementById("inputValue").value.trim();
+      let fromBase = parseInt(document.getElementById("fromBase").value);
+      let toBase = parseInt(document.getElementById("toBase").value);
+      let resultDiv = document.getElementById("result");
+
+      if (!value) {
+        resultDiv.innerHTML = "Please enter a number.";
+        return;
+      }
+
+      try {
+        // Split integer and fractional parts
+        let [intPart, fracPart] = value.split(".");
+
+        // Convert integer part to decimal
+        let intDecimal = parseInt(intPart, fromBase);
+
+        // Convert fractional part to decimal
+        let fracDecimal = 0;
+        if (fracPart) {
+          for (let i = 0; i < fracPart.length; i++) {
+            fracDecimal += parseInt(fracPart[i], fromBase) / Math.pow(fromBase, i + 1);
+          }
+        }
+        let decimalValue = intDecimal + fracDecimal;
+
+        // Convert to target base
+        let intConverted = Math.floor(decimalValue).toString(toBase).toUpperCase();
+
+        let fracConverted = "";
+        let frac = decimalValue - Math.floor(decimalValue);
+        let count = 0;
+        while (frac > 0 && count < 8) {  // up to 8 digits precision
+          frac *= toBase;
+          fracConverted += Math.floor(frac).toString(toBase).toUpperCase();
+          frac -= Math.floor(frac);
+          count++;
+        }
+
+        resultDiv.innerHTML = "Result: " + intConverted + (fracConverted ? "." + fracConverted : "");
+      } catch (e) {
+        resultDiv.innerHTML = "<span style='color:red'>Invalid input for selected base!</span>";
+      }
+    }
+  </script>
+</body>
+</html>
